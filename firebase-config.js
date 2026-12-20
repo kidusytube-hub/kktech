@@ -1,7 +1,6 @@
-// ከ Firebase Console → Project settings → Your apps (Web) የተገኘውን እዚህ ተካ
 const firebaseConfig = {
-  apiKey: "ይህን_ተካ",
-  authDomain: "PROJECT_ID.firebaseapp.com",
-  projectId: "PROJECT_ID",
-  appId: "ይህን_ተካ"
+  apiKey: "AIzaSyDpJIGJIAmx8QdidqmDEQNDIlYFmB4plNE",
+  authDomain: "kk-tech-app.firebaseapp.com",
+  projectId: "kk-tech-app",
+  appId: "1:1040563515973:web:bb7c0b9d170ff17c88a92c"
 };
