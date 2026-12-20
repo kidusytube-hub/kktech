@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="am"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Kk tech Admin</title>
+<style>
+:root{--g:#0f7b6c;--bg:#f2f5f7;--c:#fff;--t:#1b2a2f;--m:#6b7b80}
+@media(prefers-color-scheme:dark){:root{--bg:#10181b;--c:#1a262a;--t:#e8f0f2;--m:#93a4a9}}
+*{box-sizing:border-box}body{margin:0;font:16px system-ui,sans-serif;background:var(--bg);color:var(--t);padding:12px;max-width:640px;margin:auto}
+.card{background:var(--c);border-radius:14px;padding:14px;margin:12px 0}
+h1{font-size:20px;color:var(--g)}h3{margin:.2em 0}
+input,textarea,select{width:100%;padding:10px;margin:4px 0 10px;border:1px solid #8aa;border-radius:8px;font:inherit;background:var(--bg);color:var(--t)}
+textarea{min-height:110px}
+button{background:var(--g);color:#fff;border:0;border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer;margin:2px}
+button.x{background:#c0392b}button.o{background:#667}
+.it{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #8884;padding:8px 0}
+.it span{flex:1}small{color:var(--m)}.hide{display:none}#msg{color:var(--g);min-height:1.2em}
+</style></head><body>
+<h1>Kk tech Admin</h1>
+<div id="login" class="card">
+  <h3>ግባ</h3>
+  <input id="em" type="email" placeholder="Email" autocomplete="username">
+  <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
+  <button id="go">ግባ</button> <small id="lerr"></small>
+</div>
+<div id="panel" class="hide">
+  <div class="card">
+    <button class="o" id="out">ውጣ</button> <small id="who"></small>
+    <h3 id="ft">አዲስ ጽሑፍ</h3>
+    <select id="cat"><option value="apps">Apps</option><option value="tools">Tools</option><option value="tips">Tips</option><option value="trends">Trends</option></select>
+    <input id="icon" placeholder="Emoji (ለምሳሌ 📱)" value="📱">
+    <input id="date" type="date">
+    <h3>አማርኛ</h3>
+    <input id="at" placeholder="ርዕስ"><input id="as" placeholder="አጭር ማብራሪያ">
+    <textarea id="ab" placeholder="ይዘት (እያንዳንዱ አንቀጽ በአዲስ መስመር)"></textarea>
+    <h3>English</h3>
+    <input id="et" placeholder="Title"><input id="es" placeholder="Summary">
+    <textarea id="eb" placeholder="Body (one paragraph per line)"></textarea>
+    <button id="save">አስቀምጥ</button> <button class="o" id="clr">አጽዳ</button>
+    <div id="msg"></div>
+  </div>
+  <div class="card"><h3>ጽሑፎች</h3><div id="list"></div></div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(), db=firebase.firestore(), $=id=>document.getElementById(id);
+let editId=null, items=[], unsub=null;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+$("go").onclick=()=>auth.signInWithEmailAndPassword($("em").value.trim(),$("pw").value).catch(e=>$("lerr").textContent=e.message);
+$("out").onclick=()=>auth.signOut();
+auth.onAuthStateChanged(u=>{
+  $("login").classList.toggle("hide",!!u); $("panel").classList.toggle("hide",!u);
+  if(unsub){unsub();unsub=null}
+  if(u){ $("who").textContent=u.email; clr();
+    unsub=db.collection("articles").onSnapshot(s=>{items=s.docs.map(d=>d.data()).sort((a,b)=>b.id-a.id);draw()},e=>$("msg").textContent=e.message);
+  }
+});
+function draw(){
+  $("list").innerHTML=items.map(a=>`<div class="it"><span>${a.icon} ${esc(a.am.t)}<br><small>${a.date} · ${a.cat}</small></span>
+  <button onclick="edit(${a.id})">ቀይር</button><button class="x" onclick="del(${a.id})">ሰርዝ</button></div>`).join("")||"<small>ምንም ጽሑፍ የለም</small>";
+}
+function clr(){editId=null;$("ft").textContent="አዲስ ጽሑፍ";["at","as","ab","et","es","eb"].forEach(i=>$(i).value="");$("date").value=today();$("icon").value="📱";$("cat").value="apps"}
+$("clr").onclick=clr;
+window.edit=id=>{const a=items.find(x=>x.id===id);if(!a)return;editId=id;$("ft").textContent="ጽሑፍ ማስተካከያ";
+  $("cat").value=a.cat;$("icon").value=a.icon;$("date").value=a.date;
+  $("at").value=a.am.t;$("as").value=a.am.s;$("ab").value=a.am.b;$("et").value=a.en.t;$("es").value=a.en.s;$("eb").value=a.en.b;scrollTo(0,0)};
+window.del=async id=>{if(confirm("ይህን ጽሑፍ ልሰርዘው?")) await db.collection("articles").doc(String(id)).delete()};
+$("save").onclick=async()=>{
+  if(!$("at").value.trim()||!$("et").value.trim()){$("msg").textContent="የአማርኛ እና የእንግሊዝኛ ርዕስ ያስፈልጋል";return}
+  const id=editId||Date.now();
+  const data={id,cat:$("cat").value,icon:$("icon").value||"📄",date:$("date").value||today(),
+    am:{t:$("at").value.trim(),s:$("as").value.trim(),b:$("ab").value.trim()},
+    en:{t:$("et").value.trim(),s:$("es").value.trim(),b:$("eb").value.trim()}};
+  try{await db.collection("articles").doc(String(id)).set(data);$("msg").textContent="ተቀምጧል ✓";clr()}
+  catch(e){$("msg").textContent=e.message}
+};
+</script></body></html>
