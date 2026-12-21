@@ -32,12 +32,12 @@ input,textarea,select{width:100%;padding:8px 2px;margin:2px 0 4px;border:0;borde
 input:focus,textarea:focus,select:focus{border-bottom:2px solid var(--b)}
 select option{color:#000}
 textarea{min-height:130px;border:1px solid var(--ln);border-radius:8px;padding:10px}
-.pv{margin-top:8px;max-width:100%;max-height:200px;border-radius:10px;display:none}
+.pv{margin-top:8px;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;display:none}
 button{background:var(--b);color:#fff;border:0;border-radius:20px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer;margin:2px}
 button.x{background:#d32f2f}button.o{background:#667}
 .it{display:flex;align-items:center;gap:8px;border-top:1px solid var(--ln);padding:10px 0}
 .it span{flex:1}.it small{color:var(--m)}
-.th{width:46px;height:46px;border-radius:8px;object-fit:cover}
+.th{width:64px;height:36px;border-radius:6px;object-fit:cover}
 .hide{display:none}#msg{color:var(--bd);min-height:1.2em;margin-top:10px}
 </style></head><body>
 
@@ -74,7 +74,7 @@ button.x{background:#d32f2f}button.o{background:#667}
     </div>
 
     <div id="v-add" class="hide">
-      <div class="crumb" id="ft">Dashboard › Manage News › Add News</div>
+      <div class="crumb">Dashboard › Manage News › Add News</div>
       <div class="card">
         <div class="head"><b id="ft2">ADD NEWS</b><button id="save">PUBLISH</button></div>
 
@@ -84,7 +84,7 @@ button.x{background:#d32f2f}button.o{background:#667}
         <label>News Date *</label>
         <input id="date" type="date">
 
-        <label>Image link (ፎቶ ሊንክ)</label>
+        <label>Image link (16:9 ፎቶ፣ .jpg ወይም .png)</label>
         <input id="img" type="url" placeholder="https://example.com/photo.jpg">
         <img id="pv" class="pv" alt="">
 
@@ -94,12 +94,18 @@ button.x{background:#d32f2f}button.o{background:#667}
         <h3>አማርኛ</h3>
         <label>ርዕስ *</label><input id="at">
         <label>አጭር ማብራሪያ</label><input id="as">
-        <label>ይዘት (እያንዳንዱ አንቀጽ በአዲስ መስመር)</label><textarea id="ab"></textarea>
+        <label>Description / ይዘት (እያንዳንዱ አንቀጽ በአዲስ መስመር)</label><textarea id="ab"></textarea>
 
         <h3>English</h3>
         <label>Title *</label><input id="et">
         <label>Summary</label><input id="es">
-        <label>Body (one paragraph per line)</label><textarea id="eb"></textarea>
+        <label>Description (one paragraph per line)</label><textarea id="eb"></textarea>
+
+        <h3>Link (ከጽሑፉ መጨረሻ ላይ)</h3>
+        <label>Button link (URL)</label>
+        <input id="link" type="url" placeholder="https://play.google.com/...">
+        <label>Button text (ለምሳሌ INSTALL)</label>
+        <input id="linkText" placeholder="INSTALL">
 
         <button class="o" id="clr">CLEAR</button>
         <div id="msg"></div>
@@ -124,6 +130,7 @@ let editId=null, items=[], unsub=null;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const today=()=>new Date().toISOString().slice(0,10);
 const CATS=["apps","tools","tips","trends"];
+const FIELDS=["at","as","ab","et","es","eb","img","link","linkText"];
 
 function show(v){
   ["dash","news","add","cats"].forEach(k=>$("v-"+k).classList.toggle("hide",k!==v));
@@ -155,17 +162,18 @@ function draw(){
   <button onclick="edit(${a.id})">ቀይር</button><button class="x" onclick="del(${a.id})">ሰርዝ</button></div>`).join("")||"<small>ምንም ጽሑፍ የለም</small>";
   $("catList").innerHTML=CATS.map(c=>`<div class="it"><span>${c}</span><small>${items.filter(a=>a.cat===c).length} news</small></div>`).join("");
 }
-function clr(){editId=null;$("ft2").textContent="ADD NEWS";["at","as","ab","et","es","eb","img"].forEach(i=>$(i).value="");$("date").value=today();$("icon").value="📱";$("cat").value="apps";pv();$("msg").textContent=""}
+function clr(){editId=null;$("ft2").textContent="ADD NEWS";FIELDS.forEach(i=>$(i).value="");$("date").value=today();$("icon").value="📱";$("cat").value="apps";pv();$("msg").textContent=""}
 $("clr").onclick=clr;
 window.edit=id=>{const a=items.find(x=>x.id===id);if(!a)return;editId=id;
-  $("cat").value=a.cat;$("icon").value=a.icon;$("date").value=a.date;$("img").value=a.img||"";pv();
+  $("cat").value=a.cat;$("icon").value=a.icon;$("date").value=a.date;$("img").value=a.img||"";$("link").value=a.link||"";$("linkText").value=a.linkText||"";pv();
   $("at").value=a.am.t;$("as").value=a.am.s;$("ab").value=a.am.b;$("et").value=a.en.t;$("es").value=a.en.s;$("eb").value=a.en.b;
   show("add");$("ft2").textContent="EDIT NEWS"};
 window.del=async id=>{if(confirm("ይህን ጽሑፍ ልሰርዘው?")) await db.collection("articles").doc(String(id)).delete()};
 $("save").onclick=async()=>{
   if(!$("at").value.trim()||!$("et").value.trim()){$("msg").textContent="የአማርኛ እና የእንግሊዝኛ ርዕስ ያስፈልጋል";return}
   const id=editId||Date.now();
-  const data={id,cat:$("cat").value,icon:$("icon").value||"📄",img:$("img").value.trim(),date:$("date").value||today(),
+  const data={id,cat:$("cat").value,icon:$("icon").value||"📄",img:$("img").value.trim(),
+    link:$("link").value.trim(),linkText:$("linkText").value.trim(),date:$("date").value||today(),
     am:{t:$("at").value.trim(),s:$("as").value.trim(),b:$("ab").value.trim()},
     en:{t:$("et").value.trim(),s:$("es").value.trim(),b:$("eb").value.trim()}};
   try{await db.collection("articles").doc(String(id)).set(data);$("msg").textContent="ተቀምጧል ✓";clr();show("news")}
