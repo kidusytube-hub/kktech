@@ -60,7 +60,11 @@ function setFs(d){S.fs=Math.min(26,Math.max(14,S.fs+d*2));store.set("fs",S.fs);r
 /* ===== 3. ገጾችን መሳል / render ===== */
 function itemHTML(a){
   const c=a[S.lang];
-  return `<div class="item" onclick="openArticle(${a.id})"><div class="thumb">${a.icon}</div><div><h2>${esc(c.t)}</h2><p>${esc(c.s)}</p><div class="meta">${a.date}</div></div></div>`;
+  const im=/^https?:\/\//i.test(a.img||"")?a.img:"";
+  const pic=im
+    ? `<img src="${esc(im)}" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px;display:block">`
+    : `<div style="width:100%;aspect-ratio:16/9;border-radius:16px;background:#dfe5ee;display:flex;align-items:center;justify-content:center;font-size:48px">${Array.from(a.icon||"📄")[0]}</div>`;
+  return `<div class="item" onclick="openArticle(${a.id})" style="display:block;padding:12px 0">${pic}<h2 style="margin:10px 4px 4px">${esc(c.t)}</h2><p style="margin:0 4px">${esc(c.s)}</p><div class="meta" style="margin:4px">${a.date}</div></div>`;
 }
 
 function render(){
