@@ -4,43 +4,92 @@
 <meta name="robots" content="noindex">
 <title>Kk tech Admin</title>
 <style>
-:root{--g:#0f7b6c;--bg:#f2f5f7;--c:#fff;--t:#1b2a2f;--m:#6b7b80}
-@media(prefers-color-scheme:dark){:root{--bg:#10181b;--c:#1a262a;--t:#e8f0f2;--m:#93a4a9}}
-*{box-sizing:border-box}body{margin:0;font:16px system-ui,sans-serif;background:var(--bg);color:var(--t);padding:12px;max-width:640px;margin:auto}
-.card{background:var(--c);border-radius:14px;padding:14px;margin:12px 0}
-h1{font-size:20px;color:var(--g)}h3{margin:.2em 0}
-input,textarea,select{width:100%;padding:10px;margin:4px 0 10px;border:1px solid #8aa;border-radius:8px;font:inherit;background:var(--bg);color:var(--t)}
+:root{--b:#2196f3;--bd:#1976d2;--bg:#e9ebee;--c:#fff;--t:#1b2a2f;--m:#6b7b80;--ln:#8884}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1519;--c:#1a2328;--t:#e8f0f2;--m:#93a4a9;--b:#1e88e5}}
+*{box-sizing:border-box}
+body{margin:0;font:16px system-ui,sans-serif;background:var(--bg);color:var(--t)}
+.top{position:sticky;top:0;z-index:5;background:var(--b);color:#fff;display:flex;align-items:center;gap:14px;padding:14px 16px;box-shadow:0 2px 6px #0003}
+.top h1{font-size:19px;margin:0;font-weight:600;letter-spacing:.5px}
+.burger{background:none;border:0;color:#fff;font-size:26px;padding:0 4px;cursor:pointer}
+.side{position:fixed;top:0;left:0;bottom:0;width:78%;max-width:300px;background:var(--c);z-index:10;transform:translateX(-100%);transition:transform .2s;overflow:auto}
+.side.open{transform:none}
+.shade{position:fixed;inset:0;background:#0006;z-index:9;display:none}
+.shade.open{display:block}
+.who{background:var(--b);color:#fff;padding:22px 16px}
+.who b{display:block;font-size:18px}.who small{opacity:.85;word-break:break-all}
+.side a{display:block;padding:15px 18px;color:var(--t);text-decoration:none;border-bottom:1px solid var(--ln);cursor:pointer}
+.side a.on{color:var(--b);font-weight:600}
+main{padding:14px;max-width:700px;margin:auto}
+.crumb{color:var(--m);margin:4px 2px 12px}
+.card{background:var(--c);border-radius:14px;padding:16px;margin:0 0 14px}
+.stat{background:var(--b);color:#fff;border-radius:14px;padding:26px 16px;text-align:center;margin-bottom:14px;box-shadow:0 3px 8px #0003;cursor:pointer}
+.stat span{display:block;font-size:34px;font-weight:700;margin:6px 0}
+h3{margin:.2em 0 .6em}
+input,textarea,select{width:100%;padding:11px;margin:4px 0 10px;border:1px solid #8aa;border-radius:8px;font:inherit;background:var(--bg);color:var(--t)}
 textarea{min-height:110px}
-button{background:var(--g);color:#fff;border:0;border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer;margin:2px}
-button.x{background:#c0392b}button.o{background:#667}
-.it{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #8884;padding:8px 0}
-.it span{flex:1}small{color:var(--m)}.hide{display:none}#msg{color:var(--g);min-height:1.2em}
+button{background:var(--b);color:#fff;border:0;border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer;margin:2px}
+button.x{background:#d32f2f}button.o{background:#667}
+.it{display:flex;align-items:center;gap:8px;border-top:1px solid var(--ln);padding:10px 0}
+.it span{flex:1}.it small{color:var(--m)}
+.hide{display:none}#msg{color:var(--bd);min-height:1.2em}
 </style></head><body>
-<h1>Kk tech Admin</h1>
-<div id="login" class="card">
+
+<div id="login" class="card" style="max-width:420px;margin:40px auto">
   <h3>ግባ</h3>
   <input id="em" type="email" placeholder="Email" autocomplete="username">
   <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
   <button id="go">ግባ</button> <small id="lerr"></small>
 </div>
+
 <div id="panel" class="hide">
-  <div class="card">
-    <button class="o" id="out">ውጣ</button> <small id="who"></small>
-    <h3 id="ft">አዲስ ጽሑፍ</h3>
-    <select id="cat"><option value="apps">Apps</option><option value="tools">Tools</option><option value="tips">Tips</option><option value="trends">Trends</option></select>
-    <input id="icon" placeholder="Emoji (ለምሳሌ 📱)" value="📱">
-    <input id="date" type="date">
-    <h3>አማርኛ</h3>
-    <input id="at" placeholder="ርዕስ"><input id="as" placeholder="አጭር ማብራሪያ">
-    <textarea id="ab" placeholder="ይዘት (እያንዳንዱ አንቀጽ በአዲስ መስመር)"></textarea>
-    <h3>English</h3>
-    <input id="et" placeholder="Title"><input id="es" placeholder="Summary">
-    <textarea id="eb" placeholder="Body (one paragraph per line)"></textarea>
-    <button id="save">አስቀምጥ</button> <button class="o" id="clr">አጽዳ</button>
-    <div id="msg"></div>
-  </div>
-  <div class="card"><h3>ጽሑፎች</h3><div id="list"></div></div>
+  <div class="top"><button class="burger" id="bg" aria-label="Menu">☰</button><h1>KK TECH ADMIN</h1></div>
+  <div class="shade" id="shade"></div>
+  <nav class="side" id="side">
+    <div class="who"><b>Kk tech</b><small id="who"></small></div>
+    <a data-v="dash" class="on">Dashboard</a>
+    <a data-v="news">Manage News</a>
+    <a data-v="add">Add News</a>
+    <a data-v="cats">Manage Category</a>
+    <a id="out">Logout</a>
+  </nav>
+
+  <main>
+    <div id="v-dash">
+      <div class="crumb">Dashboard › Home</div>
+      <div class="stat" data-go="news">MANAGE NEWS<span id="nN">0</span>Total News</div>
+      <div class="stat" data-go="cats">MANAGE CATEGORY<span>4</span>Total Categories</div>
+      <div class="stat" data-go="add">ADD NEWS<span>＋</span>አዲስ ጽሑፍ</div>
+    </div>
+
+    <div id="v-news" class="hide">
+      <div class="crumb">Dashboard › Manage News</div>
+      <div class="card"><div id="list"></div></div>
+    </div>
+
+    <div id="v-add" class="hide">
+      <div class="crumb" id="ft">Dashboard › Add News</div>
+      <div class="card">
+        <select id="cat"><option value="apps">Apps</option><option value="tools">Tools</option><option value="tips">Tips</option><option value="trends">Trends</option></select>
+        <input id="icon" placeholder="Emoji (ለምሳሌ 📱)" value="📱">
+        <input id="date" type="date">
+        <h3>አማርኛ</h3>
+        <input id="at" placeholder="ርዕስ"><input id="as" placeholder="አጭር ማብራሪያ">
+        <textarea id="ab" placeholder="ይዘት (እያንዳንዱ አንቀጽ በአዲስ መስመር)"></textarea>
+        <h3>English</h3>
+        <input id="et" placeholder="Title"><input id="es" placeholder="Summary">
+        <textarea id="eb" placeholder="Body (one paragraph per line)"></textarea>
+        <button id="save">አስቀምጥ</button> <button class="o" id="clr">አጽዳ</button>
+        <div id="msg"></div>
+      </div>
+    </div>
+
+    <div id="v-cats" class="hide">
+      <div class="crumb">Dashboard › Manage Category</div>
+      <div class="card" id="catList"></div>
+    </div>
+  </main>
 </div>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -51,24 +100,42 @@ const auth=firebase.auth(), db=firebase.firestore(), $=id=>document.getElementBy
 let editId=null, items=[], unsub=null;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const today=()=>new Date().toISOString().slice(0,10);
+const CATS=["apps","tools","tips","trends"];
+
+function show(v){
+  ["dash","news","add","cats"].forEach(k=>$("v-"+k).classList.toggle("hide",k!==v));
+  document.querySelectorAll(".side a[data-v]").forEach(a=>a.classList.toggle("on",a.dataset.v===v));
+  if(v==="add"&&editId===null) $("ft").textContent="Dashboard › Add News";
+  menu(false); scrollTo(0,0);
+}
+function menu(o){$("side").classList.toggle("open",o);$("shade").classList.toggle("open",o)}
+$("bg").onclick=()=>menu(true); $("shade").onclick=()=>menu(false);
+document.querySelectorAll(".side a[data-v]").forEach(a=>a.onclick=()=>{if(a.dataset.v==="add")clr();show(a.dataset.v)});
+document.querySelectorAll(".stat").forEach(s=>s.onclick=()=>{if(s.dataset.go==="add")clr();show(s.dataset.go)});
+
 $("go").onclick=()=>auth.signInWithEmailAndPassword($("em").value.trim(),$("pw").value).catch(e=>$("lerr").textContent=e.message);
 $("out").onclick=()=>auth.signOut();
 auth.onAuthStateChanged(u=>{
   $("login").classList.toggle("hide",!!u); $("panel").classList.toggle("hide",!u);
   if(unsub){unsub();unsub=null}
-  if(u){ $("who").textContent=u.email; clr();
-    unsub=db.collection("articles").onSnapshot(s=>{items=s.docs.map(d=>d.data()).sort((a,b)=>b.id-a.id);draw()},e=>$("msg").textContent=e.message);
+  if(u){ $("who").textContent=u.email; clr(); show("dash");
+    unsub=db.collection("articles").onSnapshot(s=>{
+      items=s.docs.map(d=>d.data()).filter(a=>a&&a.am&&a.en).sort((a,b)=>b.id-a.id);draw()},
+      e=>$("msg").textContent=e.message);
   }
 });
 function draw(){
+  $("nN").textContent=items.length;
   $("list").innerHTML=items.map(a=>`<div class="it"><span>${a.icon} ${esc(a.am.t)}<br><small>${a.date} · ${a.cat}</small></span>
   <button onclick="edit(${a.id})">ቀይር</button><button class="x" onclick="del(${a.id})">ሰርዝ</button></div>`).join("")||"<small>ምንም ጽሑፍ የለም</small>";
+  $("catList").innerHTML=CATS.map(c=>`<div class="it"><span>${c}</span><small>${items.filter(a=>a.cat===c).length} news</small></div>`).join("");
 }
-function clr(){editId=null;$("ft").textContent="አዲስ ጽሑፍ";["at","as","ab","et","es","eb"].forEach(i=>$(i).value="");$("date").value=today();$("icon").value="📱";$("cat").value="apps"}
+function clr(){editId=null;$("ft").textContent="Dashboard › Add News";["at","as","ab","et","es","eb"].forEach(i=>$(i).value="");$("date").value=today();$("icon").value="📱";$("cat").value="apps"}
 $("clr").onclick=clr;
-window.edit=id=>{const a=items.find(x=>x.id===id);if(!a)return;editId=id;$("ft").textContent="ጽሑፍ ማስተካከያ";
+window.edit=id=>{const a=items.find(x=>x.id===id);if(!a)return;editId=id;
   $("cat").value=a.cat;$("icon").value=a.icon;$("date").value=a.date;
-  $("at").value=a.am.t;$("as").value=a.am.s;$("ab").value=a.am.b;$("et").value=a.en.t;$("es").value=a.en.s;$("eb").value=a.en.b;scrollTo(0,0)};
+  $("at").value=a.am.t;$("as").value=a.am.s;$("ab").value=a.am.b;$("et").value=a.en.t;$("es").value=a.en.s;$("eb").value=a.en.b;
+  show("add");$("ft").textContent="Dashboard › Edit News"};
 window.del=async id=>{if(confirm("ይህን ጽሑፍ ልሰርዘው?")) await db.collection("articles").doc(String(id)).delete()};
 $("save").onclick=async()=>{
   if(!$("at").value.trim()||!$("et").value.trim()){$("msg").textContent="የአማርኛ እና የእንግሊዝኛ ርዕስ ያስፈልጋል";return}
@@ -76,7 +143,7 @@ $("save").onclick=async()=>{
   const data={id,cat:$("cat").value,icon:$("icon").value||"📄",date:$("date").value||today(),
     am:{t:$("at").value.trim(),s:$("as").value.trim(),b:$("ab").value.trim()},
     en:{t:$("et").value.trim(),s:$("es").value.trim(),b:$("eb").value.trim()}};
-  try{await db.collection("articles").doc(String(id)).set(data);$("msg").textContent="ተቀምጧል ✓";clr()}
+  try{await db.collection("articles").doc(String(id)).set(data);$("msg").textContent="ተቀምጧል ✓";clr();show("news")}
   catch(e){$("msg").textContent=e.message}
 };
 </script></body></html>
