@@ -39,6 +39,7 @@ button.x{background:#d32f2f}button.o{background:#667}
 .it span{flex:1}.it small{color:var(--m)}
 .th{width:64px;height:36px;border-radius:6px;object-fit:cover}
 .hide{display:none}#msg{color:var(--bd);min-height:1.2em;margin-top:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 </style></head><body>
 
 <div id="login" class="card" style="max-width:420px;margin:40px auto">
@@ -84,7 +85,11 @@ button.x{background:#d32f2f}button.o{background:#667}
         <label>News Date *</label>
         <input id="date" type="date">
 
-        <label>Image link (16:9 ፎቶ፣ .jpg ወይም .png)</label>
+        <label>ፎቶ ከፋይል ምረጥ (16:9 JPG / PNG / WebP)</label>
+        <input id="imgFile" type="file" accept="image/*">
+        <small id="upStatus" style="color:var(--m)"></small>
+
+        <label>Image link (ከፋይል ሲጫን በራስ-ሰር ይሞላል ወይም URL ያስገቡ)</label>
         <input id="img" type="url" placeholder="https://example.com/photo.jpg">
         <img id="pv" class="pv" alt="">
 
@@ -94,11 +99,17 @@ button.x{background:#d32f2f}button.o{background:#667}
         <h3>አማርኛ</h3>
         <label>ርዕስ *</label><input id="at">
         <label>አጭር ማብራሪያ</label><input id="as">
+        <div class="row">
+          <button type="button" class="o" onclick="insertLink('ab')">+ ሊንክ አስገባ (URL)</button>
+        </div>
         <label>Description / ይዘት (እያንዳንዱ አንቀጽ በአዲስ መስመር)</label><textarea id="ab"></textarea>
 
         <h3>English</h3>
         <label>Title *</label><input id="et">
         <label>Summary</label><input id="es">
+        <div class="row">
+          <button type="button" class="o" onclick="insertLink('eb')">+ Insert Link (URL)</button>
+        </div>
         <label>Description (one paragraph per line)</label><textarea id="eb"></textarea>
 
         <h3>Link (ከጽሑፉ መጨረሻ ላይ)</h3>
@@ -122,12 +133,13 @@ button.x{background:#d32f2f}button.o{background:#667}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>
 firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth(), db=firebase.firestore(), $=id=>document.getElementById(id);
-let editId=null, items=[], unsub=null;
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const auth=firebase.auth(), db=firebase.firestore(), storage=firebase.storage(), $=id=>document.getElementById(id);
+let editId=null, items=[], unsub=null, selectedFile=null;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&","<":"&lt;",">":"&gt;",'"':"""}[c]));
 const today=()=>new Date().toISOString().slice(0,10);
 const CATS=["apps","tools","tips","trends"];
 const FIELDS=["at","as","ab","et","es","eb","img","link","linkText"];
@@ -140,10 +152,32 @@ function show(v){
 function menu(o){$("side").classList.toggle("open",o);$("shade").classList.toggle("open",o)}
 $("bg").onclick=()=>menu(true); $("shade").onclick=()=>menu(false);
 document.querySelectorAll(".side a[data-v]").forEach(a=>a.onclick=()=>{if(a.dataset.v==="add")clr();show(a.dataset.v)});
-document.querySelectorAll(".stat").forEach(s=>s.onclick=()=>{if(s.dataset.go==="add")clr();show(s.dataset.go)});
+document.querySelectorAll(".stat").forEach(s=>s.onclick=()=>{if(a.dataset.go==="add")clr();show(s.dataset.go)});
 
 function pv(){const u=$("img").value.trim(),p=$("pv");if(u){p.src=u;p.style.display="block"}else{p.removeAttribute("src");p.style.display="none"}}
 $("img").oninput=pv;
+
+$("imgFile").onchange=e=>{
+  const f=e.target.files[0];
+  selectedFile=f||null;
+  if(!f)return;
+  const reader=new FileReader();
+  reader.onload=()=>{const p=$("pv");p.src=reader.result;p.style.display="block"};
+  reader.readAsDataURL(f);
+  $("upStatus").textContent="ፋይል ተመርጧል: "+f.name+" (PUBLISH ሲጫኑ ይጫናል)";
+};
+
+window.insertLink=fieldId=>{
+  const url=prompt("URL ያስገቡ (ለምሳሌ https://example.com):");
+  if(!url)return;
+  const label=prompt("የሊንኩ ስም / ጽሑፍ ያስገቡ:",url) || url;
+  const ta=$(fieldId);
+  const snippet=`[${label}](${url.trim()})`;
+  const start=ta.selectionStart ?? ta.value.length;
+  const end=ta.selectionEnd ?? ta.value.length;
+  ta.value=ta.value.slice(0,start)+snippet+ta.value.slice(end);
+  ta.focus();
+};
 
 $("go").onclick=()=>auth.signInWithEmailAndPassword($("em").value.trim(),$("pw").value).catch(e=>$("lerr").textContent=e.message);
 $("out").onclick=()=>auth.signOut();
@@ -162,9 +196,9 @@ function draw(){
   <button onclick="edit(${a.id})">ቀይር</button><button class="x" onclick="del(${a.id})">ሰርዝ</button></div>`).join("")||"<small>ምንም ጽሑፍ የለም</small>";
   $("catList").innerHTML=CATS.map(c=>`<div class="it"><span>${c}</span><small>${items.filter(a=>a.cat===c).length} news</small></div>`).join("");
 }
-function clr(){editId=null;$("ft2").textContent="ADD NEWS";FIELDS.forEach(i=>$(i).value="");$("date").value=today();$("icon").value="📱";$("cat").value="apps";pv();$("msg").textContent=""}
+function clr(){editId=null;selectedFile=null;$("imgFile").value="";$("upStatus").textContent="";$("ft2").textContent="ADD NEWS";FIELDS.forEach(i=>$(i).value="");$("date").value=today();$("icon").value="📱";$("cat").value="apps";pv();$("msg").textContent=""}
 $("clr").onclick=clr;
-window.edit=id=>{const a=items.find(x=>x.id===id);if(!a)return;editId=id;
+window.edit=id=>{const a=items.find(x=>x.id===id);if(!a)return;editId=id;selectedFile=null;$("imgFile").value="";$("upStatus").textContent="";
   $("cat").value=a.cat;$("icon").value=a.icon;$("date").value=a.date;$("img").value=a.img||"";$("link").value=a.link||"";$("linkText").value=a.linkText||"";pv();
   $("at").value=a.am.t;$("as").value=a.am.s;$("ab").value=a.am.b;$("et").value=a.en.t;$("es").value=a.en.s;$("eb").value=a.en.b;
   show("add");$("ft2").textContent="EDIT NEWS"};
@@ -172,11 +206,24 @@ window.del=async id=>{if(confirm("ይህን ጽሑፍ ልሰርዘው?")) await 
 $("save").onclick=async()=>{
   if(!$("at").value.trim()||!$("et").value.trim()){$("msg").textContent="የአማርኛ እና የእንግሊዝኛ ርዕስ ያስፈልጋል";return}
   const id=editId||Date.now();
-  const data={id,cat:$("cat").value,icon:$("icon").value||"📄",img:$("img").value.trim(),
-    link:$("link").value.trim(),linkText:$("linkText").value.trim(),date:$("date").value||today(),
-    am:{t:$("at").value.trim(),s:$("as").value.trim(),b:$("ab").value.trim()},
-    en:{t:$("et").value.trim(),s:$("es").value.trim(),b:$("eb").value.trim()}};
-  try{await db.collection("articles").doc(String(id)).set(data);$("msg").textContent="ተቀምጧል ✓";clr();show("news")}
-  catch(e){$("msg").textContent=e.message}
+  let imgUrl=$("img").value.trim();
+  try{
+    if(selectedFile){
+      $("upStatus").textContent="ፎቶ እየተጫነ ነው...";
+      const safeName=selectedFile.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+      const ref=storage.ref(`articles/${id}_${Date.now()}_${safeName}`);
+      await ref.put(selectedFile);
+      imgUrl=await ref.getDownloadURL();
+      $("img").value=imgUrl;
+      pv();
+      $("upStatus").textContent="ፎቶ ተጭኗል ✓";
+    }
+    const data={id,cat:$("cat").value,icon:$("icon").value||"📄",img:imgUrl,
+      link:$("link").value.trim(),linkText:$("linkText").value.trim(),date:$("date").value||today(),
+      am:{t:$("at").value.trim(),s:$("as").value.trim(),b:$("ab").value.trim()},
+      en:{t:$("et").value.trim(),s:$("es").value.trim(),b:$("eb").value.trim()}};
+    await db.collection("articles").doc(String(id)).set(data);
+    $("msg").textContent="ተቀምጧል ✓";clr();show("news");
+  }catch(e){$("msg").textContent=e.message;$("upStatus").textContent="ስህተት ተፈጥሯል"}
 };
 </script></body></html>
