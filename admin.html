@@ -4,12 +4,12 @@
 <meta name="robots" content="noindex">
 <title>Kk tech Admin</title>
 <style>
-:root{--b:#2196f3;--bd:#1976d2;--bg:#e9ebee;--c:#fff;--t:#1b2a2f;--m:#6b7b80;--ln:#8884}
+:root{--b:#2196f3;--bd:#1976d2;--bg:#e9ebee;--c:#fff;--t:#1b2a2f;--m:#6b7b80;--ln:#8886}
 @media(prefers-color-scheme:dark){:root{--bg:#0f1519;--c:#1a2328;--t:#e8f0f2;--m:#93a4a9;--b:#1e88e5}}
 *{box-sizing:border-box}
 body{margin:0;font:16px system-ui,sans-serif;background:var(--bg);color:var(--t)}
 .top{position:sticky;top:0;z-index:5;background:var(--b);color:#fff;display:flex;align-items:center;gap:14px;padding:14px 16px;box-shadow:0 2px 6px #0003}
-.top h1{font-size:19px;margin:0;font-weight:600;letter-spacing:.5px}
+.top h1{font-size:19px;margin:0;font-weight:600}
 .burger{background:none;border:0;color:#fff;font-size:26px;padding:0 4px;cursor:pointer}
 .side{position:fixed;top:0;left:0;bottom:0;width:78%;max-width:300px;background:var(--c);z-index:10;transform:translateX(-100%);transition:transform .2s;overflow:auto}
 .side.open{transform:none}
@@ -20,18 +20,25 @@ body{margin:0;font:16px system-ui,sans-serif;background:var(--bg);color:var(--t)
 .side a{display:block;padding:15px 18px;color:var(--t);text-decoration:none;border-bottom:1px solid var(--ln);cursor:pointer}
 .side a.on{color:var(--b);font-weight:600}
 main{padding:14px;max-width:700px;margin:auto}
-.crumb{color:var(--m);margin:4px 2px 12px}
+.crumb{color:var(--m);margin:4px 2px 12px;font-size:14px}
 .card{background:var(--c);border-radius:14px;padding:16px;margin:0 0 14px}
+.head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--ln);padding-bottom:12px;margin-bottom:14px}
+.head b{font-size:17px;font-weight:500}
 .stat{background:var(--b);color:#fff;border-radius:14px;padding:26px 16px;text-align:center;margin-bottom:14px;box-shadow:0 3px 8px #0003;cursor:pointer}
 .stat span{display:block;font-size:34px;font-weight:700;margin:6px 0}
-h3{margin:.2em 0 .6em}
-input,textarea,select{width:100%;padding:11px;margin:4px 0 10px;border:1px solid #8aa;border-radius:8px;font:inherit;background:var(--bg);color:var(--t)}
-textarea{min-height:110px}
-button{background:var(--b);color:#fff;border:0;border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer;margin:2px}
+h3{margin:1em 0 .4em}
+label{display:block;font-size:13px;color:var(--m);margin-top:12px}
+input,textarea,select{width:100%;padding:8px 2px;margin:2px 0 4px;border:0;border-bottom:1px solid var(--ln);border-radius:0;font:inherit;background:transparent;color:var(--t);outline:0}
+input:focus,textarea:focus,select:focus{border-bottom:2px solid var(--b)}
+select option{color:#000}
+textarea{min-height:130px;border:1px solid var(--ln);border-radius:8px;padding:10px}
+.pv{margin-top:8px;max-width:100%;max-height:200px;border-radius:10px;display:none}
+button{background:var(--b);color:#fff;border:0;border-radius:20px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer;margin:2px}
 button.x{background:#d32f2f}button.o{background:#667}
 .it{display:flex;align-items:center;gap:8px;border-top:1px solid var(--ln);padding:10px 0}
 .it span{flex:1}.it small{color:var(--m)}
-.hide{display:none}#msg{color:var(--bd);min-height:1.2em}
+.th{width:46px;height:46px;border-radius:8px;object-fit:cover}
+.hide{display:none}#msg{color:var(--bd);min-height:1.2em;margin-top:10px}
 </style></head><body>
 
 <div id="login" class="card" style="max-width:420px;margin:40px auto">
@@ -67,18 +74,34 @@ button.x{background:#d32f2f}button.o{background:#667}
     </div>
 
     <div id="v-add" class="hide">
-      <div class="crumb" id="ft">Dashboard › Add News</div>
+      <div class="crumb" id="ft">Dashboard › Manage News › Add News</div>
       <div class="card">
+        <div class="head"><b id="ft2">ADD NEWS</b><button id="save">PUBLISH</button></div>
+
+        <label>Category *</label>
         <select id="cat"><option value="apps">Apps</option><option value="tools">Tools</option><option value="tips">Tips</option><option value="trends">Trends</option></select>
-        <input id="icon" placeholder="Emoji (ለምሳሌ 📱)" value="📱">
+
+        <label>News Date *</label>
         <input id="date" type="date">
+
+        <label>Image link (ፎቶ ሊንክ)</label>
+        <input id="img" type="url" placeholder="https://example.com/photo.jpg">
+        <img id="pv" class="pv" alt="">
+
+        <label>Emoji (ፎቶ ከሌለ ይታያል)</label>
+        <input id="icon" placeholder="📱" value="📱">
+
         <h3>አማርኛ</h3>
-        <input id="at" placeholder="ርዕስ"><input id="as" placeholder="አጭር ማብራሪያ">
-        <textarea id="ab" placeholder="ይዘት (እያንዳንዱ አንቀጽ በአዲስ መስመር)"></textarea>
+        <label>ርዕስ *</label><input id="at">
+        <label>አጭር ማብራሪያ</label><input id="as">
+        <label>ይዘት (እያንዳንዱ አንቀጽ በአዲስ መስመር)</label><textarea id="ab"></textarea>
+
         <h3>English</h3>
-        <input id="et" placeholder="Title"><input id="es" placeholder="Summary">
-        <textarea id="eb" placeholder="Body (one paragraph per line)"></textarea>
-        <button id="save">አስቀምጥ</button> <button class="o" id="clr">አጽዳ</button>
+        <label>Title *</label><input id="et">
+        <label>Summary</label><input id="es">
+        <label>Body (one paragraph per line)</label><textarea id="eb"></textarea>
+
+        <button class="o" id="clr">CLEAR</button>
         <div id="msg"></div>
       </div>
     </div>
@@ -105,13 +128,15 @@ const CATS=["apps","tools","tips","trends"];
 function show(v){
   ["dash","news","add","cats"].forEach(k=>$("v-"+k).classList.toggle("hide",k!==v));
   document.querySelectorAll(".side a[data-v]").forEach(a=>a.classList.toggle("on",a.dataset.v===v));
-  if(v==="add"&&editId===null) $("ft").textContent="Dashboard › Add News";
   menu(false); scrollTo(0,0);
 }
 function menu(o){$("side").classList.toggle("open",o);$("shade").classList.toggle("open",o)}
 $("bg").onclick=()=>menu(true); $("shade").onclick=()=>menu(false);
 document.querySelectorAll(".side a[data-v]").forEach(a=>a.onclick=()=>{if(a.dataset.v==="add")clr();show(a.dataset.v)});
 document.querySelectorAll(".stat").forEach(s=>s.onclick=()=>{if(s.dataset.go==="add")clr();show(s.dataset.go)});
+
+function pv(){const u=$("img").value.trim(),p=$("pv");if(u){p.src=u;p.style.display="block"}else{p.removeAttribute("src");p.style.display="none"}}
+$("img").oninput=pv;
 
 $("go").onclick=()=>auth.signInWithEmailAndPassword($("em").value.trim(),$("pw").value).catch(e=>$("lerr").textContent=e.message);
 $("out").onclick=()=>auth.signOut();
@@ -126,21 +151,21 @@ auth.onAuthStateChanged(u=>{
 });
 function draw(){
   $("nN").textContent=items.length;
-  $("list").innerHTML=items.map(a=>`<div class="it"><span>${a.icon} ${esc(a.am.t)}<br><small>${a.date} · ${a.cat}</small></span>
+  $("list").innerHTML=items.map(a=>`<div class="it">${a.img?`<img class="th" src="${esc(a.img)}" alt="">`:`<span style="flex:0;font-size:28px">${a.icon}</span>`}<span>${esc(a.am.t)}<br><small>${a.date} · ${a.cat}</small></span>
   <button onclick="edit(${a.id})">ቀይር</button><button class="x" onclick="del(${a.id})">ሰርዝ</button></div>`).join("")||"<small>ምንም ጽሑፍ የለም</small>";
   $("catList").innerHTML=CATS.map(c=>`<div class="it"><span>${c}</span><small>${items.filter(a=>a.cat===c).length} news</small></div>`).join("");
 }
-function clr(){editId=null;$("ft").textContent="Dashboard › Add News";["at","as","ab","et","es","eb"].forEach(i=>$(i).value="");$("date").value=today();$("icon").value="📱";$("cat").value="apps"}
+function clr(){editId=null;$("ft2").textContent="ADD NEWS";["at","as","ab","et","es","eb","img"].forEach(i=>$(i).value="");$("date").value=today();$("icon").value="📱";$("cat").value="apps";pv();$("msg").textContent=""}
 $("clr").onclick=clr;
 window.edit=id=>{const a=items.find(x=>x.id===id);if(!a)return;editId=id;
-  $("cat").value=a.cat;$("icon").value=a.icon;$("date").value=a.date;
+  $("cat").value=a.cat;$("icon").value=a.icon;$("date").value=a.date;$("img").value=a.img||"";pv();
   $("at").value=a.am.t;$("as").value=a.am.s;$("ab").value=a.am.b;$("et").value=a.en.t;$("es").value=a.en.s;$("eb").value=a.en.b;
-  show("add");$("ft").textContent="Dashboard › Edit News"};
+  show("add");$("ft2").textContent="EDIT NEWS"};
 window.del=async id=>{if(confirm("ይህን ጽሑፍ ልሰርዘው?")) await db.collection("articles").doc(String(id)).delete()};
 $("save").onclick=async()=>{
   if(!$("at").value.trim()||!$("et").value.trim()){$("msg").textContent="የአማርኛ እና የእንግሊዝኛ ርዕስ ያስፈልጋል";return}
   const id=editId||Date.now();
-  const data={id,cat:$("cat").value,icon:$("icon").value||"📄",date:$("date").value||today(),
+  const data={id,cat:$("cat").value,icon:$("icon").value||"📄",img:$("img").value.trim(),date:$("date").value||today(),
     am:{t:$("at").value.trim(),s:$("as").value.trim(),b:$("ab").value.trim()},
     en:{t:$("et").value.trim(),s:$("es").value.trim(),b:$("eb").value.trim()}};
   try{await db.collection("articles").doc(String(id)).set(data);$("msg").textContent="ተቀምጧል ✓";clr();show("news")}
