@@ -85,7 +85,7 @@ button.x{background:#d32f2f}button.o{background:#667}
         <label>News Date *</label>
         <input id="date" type="date">
 
-        <label>ፎቶ ከፋይል ምረጥ (16:9 JPG / PNG / WebP)</label>
+        <label>ፎቶ ከጋለሪ / ፋይል ምረጥ (16:9 JPG / PNG / WebP)</label>
         <input id="imgFile" type="file" accept="image/*">
         <small id="upStatus" style="color:var(--m)"></small>
 
@@ -139,7 +139,7 @@ button.x{background:#d32f2f}button.o{background:#667}
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(), db=firebase.firestore(), storage=firebase.storage(), $=id=>document.getElementById(id);
 let editId=null, items=[], unsub=null, selectedFile=null;
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&","<":"&lt;",">":"&gt;",'"':"""}[c]));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const today=()=>new Date().toISOString().slice(0,10);
 const CATS=["apps","tools","tips","trends"];
 const FIELDS=["at","as","ab","et","es","eb","img","link","linkText"];
@@ -152,7 +152,7 @@ function show(v){
 function menu(o){$("side").classList.toggle("open",o);$("shade").classList.toggle("open",o)}
 $("bg").onclick=()=>menu(true); $("shade").onclick=()=>menu(false);
 document.querySelectorAll(".side a[data-v]").forEach(a=>a.onclick=()=>{if(a.dataset.v==="add")clr();show(a.dataset.v)});
-document.querySelectorAll(".stat").forEach(s=>s.onclick=()=>{if(a.dataset.go==="add")clr();show(s.dataset.go)});
+document.querySelectorAll(".stat").forEach(s=>s.onclick=()=>{if(s.dataset.go==="add")clr();show(s.dataset.go)});
 
 function pv(){const u=$("img").value.trim(),p=$("pv");if(u){p.src=u;p.style.display="block"}else{p.removeAttribute("src");p.style.display="none"}}
 $("img").oninput=pv;
