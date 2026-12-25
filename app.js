@@ -48,7 +48,7 @@ let S = {
 };
 const $ = id => document.getElementById(id);
 const L = () => UI[S.lang];
-const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&","<":"&lt;",">":"&gt;",'"':"""}[c]));
 
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1600)}
 function toggleFav(id){
@@ -152,14 +152,47 @@ async function shareArticle(){
 }
 
 /* ===== 5. ክስተቶች / events ===== */
-document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;render()});
-$("logo").onclick = () => {S.tab="set";render()};
-$("q").oninput = e => {S.q=e.target.value;render()};
-$("sbtn").onclick = () => {
-  S.sOpen = !S.sOpen;
-  if(!S.sOpen){S.q="";$("q").value=""}
-  render();
-  if(S.sOpen) $("q").focus();
-};
-window.addEventListener("popstate",()=>{if(current) hideReader()});
-render();
+document.addEventListener("DOMContentLoaded", () => {
+    // ታቦችን እና ምድቦችን ለማያያዝ
+    document.querySelectorAll(".tab").forEach(b => {
+        b.onclick = () => {
+            S.tab = b.dataset.t;
+            render();
+        };
+    });
+
+    // የሎጎ ቁልፍ ወደ ቅንብር እንዲሄድ
+    if ($("logo")) {
+        $("logo").onclick = () => {
+            S.tab = "set";
+            render();
+        };
+    }
+
+    // የጽሑፍ ፍለጋ (search bar) እንዲያጣራ
+    if ($("q")) {
+        $("q").oninput = e => {
+            S.q = e.target.value;
+            render();
+        };
+    }
+
+    // የሰርች ቁልፍ
+    if ($("sbtn")) {
+        $("sbtn").onclick = () => {
+            S.sOpen = !S.sOpen;
+            if (!S.sOpen) {
+                S.q = "";
+                $("q").value = "";
+            }
+            render();
+            if (S.sOpen) $("q").focus();
+        };
+    }
+
+    window.addEventListener("popstate", () => {
+        if (typeof current !== 'undefined' && current) hideReader();
+    });
+
+    render();
+});
