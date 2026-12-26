@@ -34,11 +34,12 @@ select option{color:#000}
 textarea{min-height:130px;border:1px solid var(--ln);border-radius:8px;padding:10px}
 .pv{margin-top:8px;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;display:none}
 button{background:var(--b);color:#fff;border:0;border-radius:20px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer;margin:2px}
+button:disabled{opacity:.6;cursor:not-allowed}
 button.x{background:#d32f2f}button.o{background:#667}
 .it{display:flex;align-items:center;gap:8px;border-top:1px solid var(--ln);padding:10px 0}
 .it span{flex:1}.it small{color:var(--m)}
 .th{width:64px;height:36px;border-radius:6px;object-fit:cover}
-.hide{display:none}#msg{color:var(--bd);min-height:1.2em;margin-top:10px}
+.hide{display:none}#msg{color:var(--bd);min-height:1.2em;margin-top:10px;word-break:break-word}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 </style></head><body>
 
@@ -186,13 +187,13 @@ auth.onAuthStateChanged(u=>{
   if(unsub){unsub();unsub=null}
   if(u){ $("who").textContent=u.email; clr(); show("dash");
     unsub=db.collection("articles").onSnapshot(s=>{
-      items=s.docs.map(d=>d.data()).filter(a=>a&&a.am&&a.en).sort((a,b)=>b.id-a.id);draw()},
-      e=>$("msg").textContent=e.message);
+      items=s.docs.map(d=>d.data()).filter(a=>a&&a.am&&a.en).sort((a,b)=>(b.id||0)-(a.id||0));draw()},
+      e=>$("msg").textContent="Firestore read error: "+e.message);
   }
 });
 function draw(){
   $("nN").textContent=items.length;
-  $("list").innerHTML=items.map(a=>`<div class="it">${a.img?`<img class="th" src="${esc(a.img)}" alt="">`:`<span style="flex:0;font-size:28px">${a.icon}</span>`}<span>${esc(a.am.t)}<br><small>${a.date} · ${a.cat}</small></span>
+  $("list").innerHTML=items.map(a=>`<div class="it">${a.img?`<img class="th" src="${esc(a.img)}" alt="">`:`<span style="flex:0;font-size:28px">${esc(a.icon||"📄")}</span>`}<span>${esc(a.am.t)}<br><small>${esc(a.date||"")} · ${esc(a.cat||"")}</small></span>
   <button onclick="edit(${a.id})">ቀይር</button><button class="x" onclick="del(${a.id})">ሰርዝ</button></div>`).join("")||"<small>ምንም ጽሑፍ የለም</small>";
   $("catList").innerHTML=CATS.map(c=>`<div class="it"><span>${c}</span><small>${items.filter(a=>a.cat===c).length} news</small></div>`).join("");
 }
@@ -204,7 +205,10 @@ window.edit=id=>{const a=items.find(x=>x.id===id);if(!a)return;editId=id;selecte
   show("add");$("ft2").textContent="EDIT NEWS"};
 window.del=async id=>{if(confirm("ይህን ጽሑፍ ልሰርዘው?")) await db.collection("articles").doc(String(id)).delete()};
 $("save").onclick=async()=>{
+  if(!auth.currentUser){$("msg").textContent="እባክህ መጀመሪያ ግባ (Login)";return}
   if(!$("at").value.trim()||!$("et").value.trim()){$("msg").textContent="የአማርኛ እና የእንግሊዝኛ ርዕስ ያስፈልጋል";return}
+  const btn=$("save");
+  btn.disabled=true;
   const id=editId||Date.now();
   let imgUrl=$("img").value.trim();
   try{
@@ -224,6 +228,11 @@ $("save").onclick=async()=>{
       en:{t:$("et").value.trim(),s:$("es").value.trim(),b:$("eb").value.trim()}};
     await db.collection("articles").doc(String(id)).set(data);
     $("msg").textContent="ተቀምጧል ✓";clr();show("news");
-  }catch(e){$("msg").textContent=e.message;$("upStatus").textContent="ስህተት ተፈጥሯል"}
+  }catch(e){
+    $("msg").textContent="ስህተት: "+(e.code?`[${e.code}] `:"")+e.message;
+    $("upStatus").textContent="ስህተት ተፈጥሯል";
+  }finally{
+    btn.disabled=false;
+  }
 };
 </script></body></html>
